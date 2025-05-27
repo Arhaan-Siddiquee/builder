@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
+import type { FileWithPath } from 'react-dropzone';
 import ProgressBar from './ProgressBar';
-import { FileWithPath } from 'react-dropzone';
 
 interface FileUploadProps {
   onUpload: (files: FileWithPath[], password?: string, expiry?: string) => Promise<void>;
