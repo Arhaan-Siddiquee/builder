@@ -1,17 +1,44 @@
 # Dropwire
 
-[Open Direct Share](https://dropwire-share.vercel.app)
+For when you want to send someone a file and you’re both online.
 
-Choose a file, create a link and send it privately. One recipient opens the link, connects and selects **Save file**. Both devices must stay online with the tabs open. They can be on different networks. Unused invitations expire in 15 minutes.
+[Open Dropwire](https://dropwire-share.vercel.app) · [How the connection works](#under-the-hood)
 
-## How it works
+Pick a file, create a link, and send it to the other person. If it’s your own phone, just scan the QR code. On the receiving device, tap **Connect to sender**, then **Save file**.
 
-The browser creates a reliable ordered WebRTC data channel. The file is read in small chunks with a bounded acknowledgement window. The receiver writes to a selected file when possible. Other browsers use memory for files up to 64 MiB and temporary origin-private storage for larger files. On those browsers the completion message confirms browser receipt, not that the user saved the exported download. Quotas, disk space and browser support determine the practical limit.
+**Keep both tabs open until it’s done.** You can be on different Wi-Fi networks, or in different countries. The link gives one person 15 minutes to connect. Once you’re connected, the transfer can run longer.
 
-The URL fragment carries a random secret. Browser Web Crypto encrypts connection offers and answers using AES-GCM. Neon holds this encrypted signaling data, a room ID, a hashed owner token, hashed network identifier and expiry. A conditional update admits one answer. Connected rooms are removed on sender notification. Abandoned entries expire logically after 15 minutes and are cleaned up on creation or by the daily job. No new files are stored by the app.
+Curious about the moving folder? Hit **Preview transfer**. It runs a short demo without touching your files.
 
-Google and Cloudflare STUN help devices discover their network addresses. Peers may learn each other’s IP addresses. A link is a bearer credential. Anyone with it can connect first. Use a trusted messaging channel. There is no TURN relay or storage fallback. Restrictive NAT, firewalls, suspended tabs or blocked UDP can prevent transfers. Start over with a new link after interruption.
+## A few things worth knowing
 
-## Maintenance
+- Share the link privately. Whoever connects first gets the file.
+- There’s no set file size limit. For big files, desktop Chrome or Edge can write straight to disk. Other browsers may need extra temporary space.
+- If the connection drops, start over with a fresh link. Some school and office networks block direct connections. Switching to a hotspot can help.
 
-Vercel builds the cloud directory using npm ci and npm run build. Apply schema.sql to Neon and configure DATABASE_URL. The legacy read-only Cloud Share route uses the existing private Blob binding until old links expire. The original shareables prototype and edge R2 experiment are separate and inactive.
+## Under the hood
+
+The file goes from one browser to the other over an encrypted WebRTC data channel. Dropwire’s server helps the two browsers find each other. It never receives the file.
+
+The bit after `#` in the link stays in the browser. It’s used to encrypt the connection details before they reach the server. Neon stores those encrypted details temporarily, along with a room ID, hashed owner and network identifiers, and an expiry time. Direct connections can reveal your IP address to the other person.
+
+The speed graph uses bytes the receiving device has acknowledged. The time estimate changes as the connection speeds up or slows down.
+
+## Running it locally
+
+The live app lives in [cloud](cloud). The repo is still called `builder`.
+
+1. Run [cloud/schema.sql](cloud/schema.sql) in a Neon Postgres database.
+2. Set `DATABASE_URL` in `cloud/.env.local`. Keep it out of Git.
+3. From the repo root, run the commands below. Choose **Other** if Vercel asks for a framework.
+
+```sh
+cd cloud
+npm ci
+npm run build
+npx vercel dev
+```
+
+The signaling API expects HTTPS. For a real transfer between devices, use an HTTPS deployment with `cloud` as the project root and set `DATABASE_URL` there too. The old Blob token is only needed to serve legacy cloud links.
+
+[shareables](shareables) is the original Go prototype. [edge](edge) is an experiment with Cloudflare R2. Neither runs on the live site.
