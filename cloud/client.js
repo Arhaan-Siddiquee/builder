@@ -1,3 +1,5 @@
+import { create } from "qrcode";
+import { selected, stage, track, measure, end } from "./monitor.js";
 const $ = (id) => document.getElementById(id);
 const show = (id, visible) => ($(id).hidden = !visible);
 const msg = (id, value) => ($(id).textContent = value);
@@ -29,15 +31,18 @@ async function api(action, data = {}) {
 let file,
   busy = false;
 function select(f) {
-  if (busy || !f) return;
+  if (busy || !f || location.hash) return;
+  if (!f.size) return error(Error("Select a non-empty file."));
+  selected(f.size);
   error();
   file = f;
   msg("filename", f.name);
-  msg("hint", fmt(f.size) + " · Click to change");
+  msg("hint", fmt(f.size));
   $("start").disabled = !f.size;
   if ($("start").disabled) error(Error("Select a non-empty file."));
 }
 $("file").onchange = (e) => select(e.target.files[0]);
+$("zone").onclick = () => $("file").click();
 $("zone").onkeydown = (e) => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -193,6 +198,7 @@ function status(text) {
 function stop(reason) {
   if (finished) return;
   finished = true;
+  end(!reason || reason === "File received.");
   clearTimeout(timer);
   if (sender && id && key) signal("close").catch(() => {});
   dc?.close();
@@ -205,9 +211,14 @@ function stop(reason) {
         if (temp) dir.removeEntry(temp).catch(() => {});
       });
   show("result", false);
+  $("scan").close();
   show("cancel", false);
   show("download", false);
-  if (!sender) msg("title", reason ? "Connection ended" : name);
+  if (!sender)
+    msg(
+      "title",
+      reason && reason !== "File received." ? "Connection ended" : name,
+    );
   status(
     reason || (sender ? "Recipient received the file." : "File received."),
   );
@@ -230,13 +241,16 @@ function send(type, data = {}) {
   dc.send(JSON.stringify({ type, ...data }));
 }
 function report(bytes) {
+  measure(bytes);
   const percent = (100 * bytes) / total;
   $(sender ? "outgoing" : "incoming").value = percent;
   status(fmt(bytes) + " of " + fmt(total) + " · " + Math.floor(percent) + "%");
 }
 async function pump() {
   phase = "sending";
+  track(total);
   show("result", false);
+  $("scan").close();
   const packet = Math.min(32768, pc.sctp?.maxMessageSize || 16384);
   while (done < total && !finished) {
     if (dc.bufferedAmount > 1048576 || done - acked >= 4194304) {
@@ -270,6 +284,7 @@ async function save() {
       ).createWritable();
     }
     phase = "receiving";
+    track(total);
     show("download", false);
     show("incoming", true);
     report(0);
@@ -334,7 +349,9 @@ async function handle(data) {
       typeof m.name === "string"
     ) {
       phase = "offered";
+      stage("Connected", "Connected");
       total = m.size;
+      msg("volume", fmt(total) + " incoming");
       name = m.name.replace(/[\\/\x00-\x1f\u202a-\u202e]/g, "_");
       msg("title", name);
       status(fmt(total) + " · Ready to receive");
@@ -398,8 +415,10 @@ function attach(channel) {
     timeout(900000);
     if (sender) {
       phase = "offered";
+      stage("Connected", "Connected");
       total = file.size;
       show("result", false);
+      $("scan").close();
       status("Connected. Waiting for the recipient to save…");
       signal("close").catch(() => {});
       send("meta", { name: file.name, size: total });
@@ -413,6 +432,8 @@ window.addEventListener("pagehide", () => {
 $("start").onclick = async () => {
   if (busy || !file) return;
   busy = true;
+  show("change", false);
+  stage("Linking", "Preparing");
   $("file").disabled = true;
   show("start", false);
   show("progress", true);
@@ -432,6 +453,7 @@ $("start").onclick = async () => {
     $("link").value = location.origin + "/#d." + encode(secret);
     msg("expiry", "Connect by " + time(expires));
     show("result", true);
+    stage("Waiting", "Share the link");
     status("Waiting for one recipient…");
     timeout(900000);
     while (!finished) {
@@ -439,6 +461,8 @@ $("start").onclick = async () => {
       if (finished) return;
       const r = await signal("poll");
       if (r.box) {
+        $("scan").close();
+        stage("Linking", "Connecting");
         status("Connecting devices…");
         timeout(60000);
         await openBox("answer", r.box);
@@ -460,6 +484,8 @@ if (code.startsWith("d.")) {
   msg("download", "Connect to sender");
   $("download").onclick = async () => {
     show("download", false);
+    $("scan").close();
+    stage("Linking", "Connecting");
     status("Connecting devices…");
     timeout(60000);
     try {
@@ -477,3 +503,18 @@ if (code.startsWith("d.")) {
     msg("title", "Link unavailable");
     error(e);
   });
+
+$("dismiss").onclick = () => $("scan").close();
+$("qr").onclick = () => {
+  const { modules } = create($("link").value, { errorCorrectionLevel: "M" });
+  const canvas = $("qrimage"),
+    g = canvas.getContext("2d");
+  canvas.width = canvas.height = (modules.size + 8) * 8;
+  g.fillStyle = "white";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = "black";
+  for (let y = 0; y < modules.size; y++)
+    for (let x = 0; x < modules.size; x++)
+      if (modules.get(y, x)) g.fillRect((x + 4) * 8, (y + 4) * 8, 8, 8);
+  $("scan").showModal();
+};

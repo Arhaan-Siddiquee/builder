@@ -2,172 +2,212 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Dropwire · Direct sharing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dropwire — Direct file transfer</title>
+    <link
+      rel="preload"
+      href="/sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
   <body>
-    <nav>
-      <a href="/" class="brand"
-        ><svg viewBox="0 0 40 40" width="35">
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="logo" viewBox="0 0 42 36">
           <path
-            d="M3 9h17a11 11 0 0 1 0 22H8M3 20h16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="6"
-            stroke-linecap="round"
-          /></svg
-        >Dropwire</a
-      ><button id="help">How it works</button>
+            d="M0 32 12 4h8L8 32zm12 0L24 4h3C48 4 42 32 24 32zm12-7c8 0 11-10 5-13z"
+            fill="currentColor"
+            fill-rule="evenodd"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="m6 4 13 8-13 8z" />
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" height="11" width="14" rx="3" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" />
+        </symbol>
+        <symbol id="rise" viewBox="0 0 24 24">
+          <path d="M4 17 10 11 14 15 21 6M14 6h7v7" />
+        </symbol>
+      </defs>
+    </svg>
+    <nav>
+      <a class="brand" href="/"
+        ><svg><use href="#logo" /></svg>Dropwire</a
+      >
+      <div class="navbuttons">
+        <button id="help">How it works</button
+        ><button class="circle" id="theme" aria-label="Switch color theme">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8.5" />
+            <path fill="currentColor" d="M12 3.5a8.5 8.5 0 0 1 0 17Z" />
+          </svg>
+        </button>
+      </div>
     </nav>
     <main>
-      <div id="send">
-        <header>
-          <div class="tag">01 &nbsp; / &nbsp; DIRECT SHARE</div>
-          <h1>Send a file<span>.</span></h1>
-          <p>
-            One link. No sign-in. Keep both tabs open until the transfer
-            finishes.
-          </p>
-        </header>
-        <div class="grid">
-          <section>
-            <label id="zone" tabindex="0">
-              <input type="file" id="file" hidden />
-              <svg
-                width="138"
-                height="110"
-                viewBox="0 0 138 110"
-                fill="none"
-                aria-hidden="true"
-              >
-                <g transform="rotate(-8 70 55)">
-                  <path
-                    d="M14 24Q14 16 22 16H53L64 27H116Q124 27 124 35V84H14Z"
-                    fill="#27469d"
-                  />
-                  <rect
-                    x="28"
-                    y="10"
-                    width="80"
-                    height="70"
-                    rx="7"
-                    fill="#bacbff"
-                    transform="rotate(16 68 45)"
-                  />
-                  <rect
-                    x="28"
-                    y="18"
-                    width="80"
-                    height="70"
-                    rx="7"
-                    fill="white"
-                    transform="rotate(4 68 53)"
-                  />
-                  <path
-                    d="M10 42Q9 35 18 35H120Q129 35 128 44L121 87Q120 94 111 94H27Q19 94 18 87Z"
-                    fill="url(#blue)"
-                  />
-                  <path
-                    d="M69 78V51M57 63L69 51L81 63"
-                    stroke="white"
-                    stroke-width="5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </g>
-                <defs>
-                  <linearGradient id="blue" x2="0" y2="1">
-                    <stop stop-color="#7496ff" />
-                    <stop offset="1" stop-color="#3159e4" />
-                  </linearGradient>
-                </defs>
+      <section class="hero">
+        <div class="intro">
+          <div class="eyebrow"><i></i><span id="badge">Peer-to-peer</span></div>
+          <div id="send">
+            <h1 id="headline">Drop a file<span>.</span></h1>
+            <p id="sub">
+              Send directly between devices. No cloud storage, no sign-up. Just
+              one private link.
+            </p>
+            <input type="file" hidden id="file" />
+            <div class="actions">
+              <button id="zone" class="primary">
+                <svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></svg
+                >Choose file</button
+              ><span id="drag">or drop it anywhere</span>
+            </div>
+            <div id="selected" hidden>
+              <svg viewBox="0 0 24 24">
+                <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 13h6M9 17h4" />
               </svg>
-              <strong id="filename">Drop a file here</strong
-              ><small id="hint"
-                >or <u>browse files</u> · Direct to device</small
-              ></label
-            >
-            <button class="primary" id="start" disabled>
+              <div><b id="filename"></b><small id="hint"></small></div>
+              <button id="change" aria-label="Change file">Change</button>
+            </div>
+            <button class="primary" id="start" disabled hidden>
               Create direct link
             </button>
-            <div id="progress" hidden>
-              <progress id="outgoing" max="100" value="0"></progress>
-              <p id="phase" role="status"></p>
-              <button id="cancel">Cancel transfer</button>
-            </div>
             <div id="result" hidden>
-              <b>Send this link privately</b>
-              <p id="expiry"></p>
-              <input id="link" readonly /><button class="primary" id="copy">
-                Copy link
+              <div class="linkbox">
+                <input
+                  id="link"
+                  aria-label="Private transfer link"
+                  readonly
+                /><button id="copy">Copy link</button>
+              </div>
+              <small id="expiry"></small
+              ><button id="qr">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v3m0 4h-4m-3 0h.2"
+                  /></svg
+                >Show QR code
               </button>
             </div>
-          </section>
-          <aside>
-            <section>
-              <div class="row">
-                <b>Direct connection</b><span id="count">WebRTC</span>
-              </div>
-              <p>
-                Files travel over an encrypted connection between devices. No
-                cloud copy.
-              </p>
-              <hr />
-              <b>1. Share the link</b>
-              <p>One recipient can connect within 15 minutes.</p>
-              <b>2. Stay online</b>
-              <p>Different Wi-Fi networks are fine. Keep both devices awake.</p>
-              <b>3. Save the file</b>
-              <p>
-                Choose a destination on the receiving device. For large files,
-                use desktop Chrome or Edge.
-              </p>
-            </section>
-            <div class="note">
-              <b>Trusted contacts only</b>
-              <p>
-                Direct connections can reveal your IP address to the other
-                person. Some networks block peer connections.
-              </p>
+            <div id="progress" hidden>
+              <progress hidden id="outgoing" max="100" value="0"></progress>
+              <p id="phase" role="status"></p>
+              <button class="text" id="cancel">Cancel transfer</button>
             </div>
-          </aside>
+          </div>
+          <div id="receive" hidden>
+            <h1 id="title">Opening link…</h1>
+            <p id="details"></p>
+            <input
+              hidden
+              id="secret"
+              type="password"
+              placeholder="Download password"
+              maxlength="128"
+            /><button class="primary" id="download" hidden>Download file</button
+            ><progress hidden id="incoming" max="100" value="0"></progress
+            ><small>Only open files from people you trust.</small
+            ><a href="/">Send a file ↗</a>
+          </div>
+          <p id="error" role="alert"></p>
         </div>
-      </div>
-      <section id="receive" hidden>
-        <div class="tag">INCOMING FILE</div>
-        <h2 id="title">Checking link…</h2>
-        <p id="details"></p>
-        <input
-          hidden
-          placeholder="Download password"
-          type="password"
-          id="secret"
-          maxlength="128"
-        /><button id="download" class="primary" hidden>Download file ↓</button>
-        <progress hidden id="incoming" max="100" value="0"></progress>
-        <p id="notice">Only open files from people you trust.</p>
-        <a href="/">Send your own file</a>
+        <div id="stage">
+          <div class="marks" aria-hidden="true">
+            <b>+</b><b>+</b><b>+</b><b>+</b>
+          </div>
+          <canvas
+            id="model"
+            tabindex="0"
+            aria-label="Interactive 3D folder. Drag or use arrow keys to rotate. Press Enter to choose a file."
+          ></canvas>
+          <button id="rotate" title="Reset view">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 11c1-6 17-6 18 0s-13 7-17 3m4-2-4 2 2 4" /></svg
+            >Drag to rotate
+          </button>
+        </div>
       </section>
-      <p id="error" role="alert"></p>
+      <section class="console" aria-label="Transfer monitor">
+        <header>
+          <div>
+            <svg viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5" /></svg
+            >Transfer monitor
+          </div>
+          <span id="state" role="status">Idle</span
+          ><button id="demo">
+            <svg><use href="#play" /></svg><span>Preview transfer</span>
+          </button>
+        </header>
+        <div class="meters">
+          <div>
+            <label>Progress</label>
+            <div class="value"><strong id="percent">0</strong><em>%</em></div>
+            <div id="segments"></div>
+          </div>
+          <div>
+            <label>Transfer speed</label>
+            <div class="value">
+              <strong id="rate">—</strong><em id="unit">MB/s</em>
+            </div>
+            <svg id="wave" viewBox="0 0 260 32" preserveAspectRatio="none">
+              <path id="trace" d="M0 29H260" />
+            </svg>
+          </div>
+          <div>
+            <label>Time left</label>
+            <div class="value"><strong id="eta">—</strong></div>
+            <small id="volume">Awaiting file</small>
+          </div>
+        </div>
+      </section>
     </main>
-    <dialog>
-      <button id="close">Close ×</button>
-      <h2>Direct sharing</h2>
+    <footer>
+      <span
+        ><svg><use href="#lock" /></svg>Encrypted in transit</span
+      ><span>Keep both tabs open during transfer.</span
+      ><button id="motion">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg
+        ><span>Pause motion</span>
+      </button>
+    </footer>
+    <dialog aria-labelledby="how">
+      <button id="close" class="circle" aria-label="Close">×</button>
+      <h2 id="how">How it works</h2>
+      <h3>01 &nbsp; Choose one file</h3>
       <p>
-        Choose a file and send the link privately. Your recipient clicks
-        Connect, then chooses whether to save the file. No account or shared
-        network is required.
+        Create a private invitation and share it with someone you trust. The
+        first person to connect gets the transfer. The link expires after 15
+        minutes.
       </p>
+      <h3>02 &nbsp; Connect directly</h3>
       <p>
-        Anyone with the link can connect first. Peers may learn each other’s IP
-        addresses. A discovery server helps find a direct route. File data never
-        passes through our servers.
+        Both devices can be on different networks. WebRTC connects them directly
+        and can reveal your IP address to the other person. Some networks block
+        this connection.
       </p>
+      <h3>03 &nbsp; Save the file</h3>
       <p>
-        Keep both tabs open. If a network blocks the connection, try a different
-        network and create a fresh link. Interrupted transfers must restart.
+        Keep both tabs open and devices awake. For large files, use desktop
+        Chrome or Edge. Other browsers may need temporary disk space. If
+        disconnected, create a new link.
+      </p>
+    </dialog>
+    <dialog id="scan" aria-labelledby="scan-label">
+      <button id="dismiss" class="circle" aria-label="Close QR code">×</button>
+      <h2 id="scan-label">Scan to connect</h2>
+      <canvas
+        id="qrimage"
+        aria-label="QR code containing your private invitation"
+      ></canvas>
+      <p>
+        Scan with the receiving phone’s camera. Anyone who scans first can
+        connect.
       </p>
     </dialog>
   </body>
