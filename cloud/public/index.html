@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Dropwire · Cloud sharing</title>
+    <title>Dropwire · Direct sharing</title>
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/app.js"></script>
   </head>
@@ -24,9 +24,12 @@
     <main>
       <div id="send">
         <header>
-          <div class="tag">01 &nbsp; / &nbsp; CLOUD SHARE</div>
+          <div class="tag">01 &nbsp; / &nbsp; DIRECT SHARE</div>
           <h1>Send a file<span>.</span></h1>
-          <p>One link. No sign-in. Available for 24 hours.</p>
+          <p>
+            One link. No sign-in. Keep both tabs open until the transfer
+            finishes.
+          </p>
         </header>
         <div class="grid">
           <section>
@@ -83,53 +86,50 @@
               </svg>
               <strong id="filename">Drop a file here</strong
               ><small id="hint"
-                >or <u>browse files</u> · 500 MB max</small
+                >or <u>browse files</u> · Direct to device</small
               ></label
             >
-            <label class="row">Password <small>Optional</small></label
-            ><input
-              type="password"
-              id="pass"
-              maxlength="128"
-              autocomplete="new-password"
-              placeholder="Add a download password"
-            />
             <button class="primary" id="start" disabled>
-              Create share link
+              Create direct link
             </button>
             <div id="progress" hidden>
-              <progress max="100" value="0"></progress>
+              <progress id="outgoing" max="100" value="0"></progress>
               <p id="phase" role="status"></p>
               <button id="cancel">Cancel transfer</button>
             </div>
             <div id="result" hidden>
-              <b>Ready to share</b>
+              <b>Send this link privately</b>
               <p id="expiry"></p>
               <input id="link" readonly /><button class="primary" id="copy">
-                Copy link</button
-              ><a href="/">Send another file</a>
+                Copy link
+              </button>
             </div>
           </section>
           <aside>
             <section>
               <div class="row">
-                <b>Transfer queue</b><span id="count">—</span>
+                <b>Direct connection</b><span id="count">WebRTC</span>
               </div>
-              <p id="wait">Checking availability…</p>
+              <p>
+                Files travel over an encrypted connection between devices. No
+                cloud copy.
+              </p>
               <hr />
-              <div class="row">
-                <small>Shared storage</small><strong id="available">—</strong>
-              </div>
-              <meter min="0" max="900000000" value="0"></meter
-              ><small id="used"></small>
-              <p id="next"></p>
+              <b>1. Share the link</b>
+              <p>One recipient can connect within 15 minutes.</p>
+              <b>2. Stay online</b>
+              <p>Different Wi-Fi networks are fine. Keep both devices awake.</p>
+              <b>3. Save the file</b>
+              <p>
+                Choose a destination on the receiving device. For large files,
+                use desktop Chrome or Edge.
+              </p>
             </section>
             <div class="note">
-              <b>How the queue works</b>
+              <b>Trusted contacts only</b>
               <p>
-                If your file won’t fit, keep this tab open. Uploads start in
-                order as space opens up. Once you have a link, you can go
-                offline.
+                Direct connections can reveal your IP address to the other
+                person. Some networks block peer connections.
               </p>
             </div>
           </aside>
@@ -146,27 +146,28 @@
           id="secret"
           maxlength="128"
         /><button id="download" class="primary" hidden>Download file ↓</button>
-        <p>Only open files from people you trust.</p>
+        <progress hidden id="incoming" max="100" value="0"></progress>
+        <p id="notice">Only open files from people you trust.</p>
         <a href="/">Send your own file</a>
       </section>
       <p id="error" role="alert"></p>
     </main>
     <dialog>
       <button id="close">Close ×</button>
-      <h2>Cloud sharing</h2>
+      <h2>Direct sharing</h2>
       <p>
-        Choose one file up to 500 MB. Add a password if you want, then create a
-        link. Share the password separately.
+        Choose a file and send the link privately. Your recipient clicks
+        Connect, then chooses whether to save the file. No account or shared
+        network is required.
       </p>
       <p>
-        Everyone shares 900 MB. Waiting files stay on your device. Keep the tab
-        active until your link appears. Each upload has 20 minutes to finish
-        once reserved.
+        Anyone with the link can connect first. Peers may learn each other’s IP
+        addresses. A discovery server helps find a direct route. File data never
+        passes through our servers.
       </p>
       <p>
-        Anyone with the link and any required password can download for 24
-        hours. Files are stored privately, without end-to-end encryption. Avoid
-        sensitive uploads.
+        Keep both tabs open. If a network blocks the connection, try a different
+        network and create a fresh link. Interrupted transfers must restart.
       </p>
     </dialog>
   </body>

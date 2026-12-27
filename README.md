@@ -1,23 +1,17 @@
 # Dropwire
 
-[Send a file](https://dropwire-share.vercel.app) · [Cloud app](cloud)
+[Open Direct Share](https://dropwire-share.vercel.app)
 
-Select one file, optionally set a password, and share the returned link. The sender can leave once the link appears. The link expires 24 hours after upload. Send any password separately.
+Choose a file, create a link and send it privately. One recipient opens the link, connects and selects **Save file**. Both devices must stay online with the tabs open. They can be on different networks. Unused invitations expire in 15 minutes.
 
-## Capacity
+## How it works
 
-A 500 MB cap applies to each file. All visitors share a 900 MB pool. Two transfers of 300 MB and 400 MB leave 200 MB. A third 300 MB file waits on the sender’s device. The queue respects arrival order, even if a smaller file behind it would fit.
+The browser creates a reliable ordered WebRTC data channel. The file is read in small chunks with a bounded acknowledgement window. The receiver writes to a selected file when possible. Other browsers use memory for files up to 64 MiB and temporary origin-private storage for larger files. On those browsers the completion message confirms browser receipt, not that the user saved the exported download. Quotas, disk space and browser support determine the practical limit.
 
-Keep the tab active while waiting. It checks once per minute. A waiting ticket lapses after six minutes without a heartbeat. Upload reservations last 20 minutes. Closing the tab during upload leaves the reservation until timeout.
+The URL fragment carries a random secret. Browser Web Crypto encrypts connection offers and answers using AES-GCM. Neon holds this encrypted signaling data, a room ID, a hashed owner token, hashed network identifier and expiry. A conditional update admits one answer. Connected rooms are removed on sender notification. Abandoned entries expire logically after 15 minutes and are cleaned up on creation or by the daily job. No new files are stored by the app.
 
-## Deployment
+Google and Cloudflare STUN help devices discover their network addresses. Peers may learn each other’s IP addresses. A link is a bearer credential. Anyone with it can connect first. Use a trusted messaging channel. There is no TURN relay or storage fallback. Restrictive NAT, firewalls, suspended tabs or blocked UDP can prevent transfers. Start over with a new link after interruption.
 
-Set the Vercel root to `cloud`. Connect a private Blob store and set `BLOB_READ_WRITE_TOKEN` and `DATABASE_URL` as server-only variables. Apply [schema.sql](cloud/schema.sql) to an empty Neon Postgres database. Run `npm ci`, `npm test` and `npm run build` in that directory. Use Vercel's Other preset with the public output directory. For local API development, use `vercel dev` after building.
+## Maintenance
 
-Postgres holds a versioned queue. Concurrent changes retry if another request reserved space first. Uploads use size-limited tokens and go directly to private Blob storage. Passwords are checked server-side with scrypt. Downloads stream through the function and are saved by the browser. Link expiry is enforced on read. Blob TTL, a daily cleanup and request-time cleanup remove stale transfers. Physical deletion can lag expiry.
-
-## Beta limits
-
-No end-to-end encryption or malware scanning. Only share files you have the right to distribute. Avoid sensitive material. Up to 12 active entries per network address, 300 in total. Large transfers depend on browser memory, network speed and function timeouts. Storage reservations do not track monthly provider operation or bandwidth quotas. Check usage before promoting the service publicly.
-
-The previous Go and Vite prototype remains in [shareables](shareables). It uses local disk and is separate from the deployed app.
+Vercel builds the cloud directory using npm ci and npm run build. Apply schema.sql to Neon and configure DATABASE_URL. The legacy read-only Cloud Share route uses the existing private Blob binding until old links expire. The original shareables prototype and edge R2 experiment are separate and inactive.
