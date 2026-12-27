@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dropwire · Cloud sharing</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="/" class="brand"
+        ><svg viewBox="0 0 40 40" width="35">
+          <path
+            d="M3 9h17a11 11 0 0 1 0 22H8M3 20h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="6"
+            stroke-linecap="round"
+          /></svg
+        >Dropwire</a
+      ><button id="help">How it works</button>
+    </nav>
+    <main>
+      <div id="send">
+        <header>
+          <div class="tag">01 &nbsp; / &nbsp; CLOUD SHARE</div>
+          <h1>Send a file<span>.</span></h1>
+          <p>
+            One link. No sign-in. One download session. Expires in 24 hours.
+          </p>
+        </header>
+        <div class="grid">
+          <section>
+            <label id="zone" tabindex="0">
+              <input type="file" id="file" hidden />
+              <svg
+                width="138"
+                height="110"
+                viewBox="0 0 138 110"
+                fill="none"
+                aria-hidden="true"
+              >
+                <g transform="rotate(-8 70 55)">
+                  <path
+                    d="M14 24Q14 16 22 16H53L64 27H116Q124 27 124 35V84H14Z"
+                    fill="#27469d"
+                  />
+                  <rect
+                    x="28"
+                    y="10"
+                    width="80"
+                    height="70"
+                    rx="7"
+                    fill="#bacbff"
+                    transform="rotate(16 68 45)"
+                  />
+                  <rect
+                    x="28"
+                    y="18"
+                    width="80"
+                    height="70"
+                    rx="7"
+                    fill="white"
+                    transform="rotate(4 68 53)"
+                  />
+                  <path
+                    d="M10 42Q9 35 18 35H120Q129 35 128 44L121 87Q120 94 111 94H27Q19 94 18 87Z"
+                    fill="url(#blue)"
+                  />
+                  <path
+                    d="M69 78V51M57 63L69 51L81 63"
+                    stroke="white"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+                <defs>
+                  <linearGradient id="blue" x2="0" y2="1">
+                    <stop stop-color="#7496ff" />
+                    <stop offset="1" stop-color="#3159e4" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <strong id="filename">Drop a file here</strong
+              ><small id="hint"
+                >or <u>browse files</u> · 10 GB max</small
+              ></label
+            >
+            <label class="row">Password <small>Optional</small></label
+            ><input
+              type="password"
+              id="pass"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="Add a download password"
+            />
+            <button class="primary" id="start" disabled>
+              Create share link
+            </button>
+            <div id="progress" hidden>
+              <progress max="100" value="0"></progress>
+              <p id="phase" role="status"></p>
+              <button id="cancel">Cancel transfer</button>
+            </div>
+            <div id="result" hidden>
+              <b>Ready to share</b>
+              <p id="expiry"></p>
+              <input id="link" readonly /><button class="primary" id="copy">
+                Copy link</button
+              ><a href="/">Send another file</a>
+            </div>
+          </section>
+          <aside>
+            <section>
+              <div class="row">
+                <b>Transfer queue</b><span id="count">—</span>
+              </div>
+              <p id="wait">Checking availability…</p>
+              <hr />
+              <div class="row">
+                <small>Shared storage</small><strong id="available">—</strong>
+              </div>
+              <meter min="0" max="10000000000" value="0"></meter
+              ><small id="used"></small>
+              <p id="next"></p>
+            </section>
+            <div class="note">
+              <b>How the queue works</b>
+              <p>
+                If your file won’t fit, keep this tab open. Uploads start in
+                order as space opens up. Once you have a link, you can go
+                offline.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <section id="receive" hidden>
+        <div class="tag">INCOMING FILE</div>
+        <h2 id="title">Checking link…</h2>
+        <p id="details"></p>
+        <input
+          hidden
+          placeholder="Download password"
+          type="password"
+          id="secret"
+          maxlength="128"
+        /><button id="download" class="primary" hidden>Download file ↓</button>
+        <p>Only open files from people you trust.</p>
+        <a href="/">Send your own file</a>
+      </section>
+      <p id="error" role="alert"></p>
+    </main>
+    <dialog>
+      <button id="close">Close ×</button>
+      <h2>Cloud sharing</h2>
+      <p>
+        Choose one file up to 10 GB. Add a password if you want, then create a
+        link. Share the password separately.
+      </p>
+      <p>
+        Everyone shares 10 GB. Waiting files stay on your device. Keep the tab
+        active until your link appears. Each upload has 4 hours to finish once
+        reserved.
+      </p>
+      <p>
+        Downloads lock to the first browser session. Save within 4 hours or
+        before expiry. Your browser encrypts the file and filename. Keep the
+        entire link private. Lost keys and passwords cannot be recovered.
+      </p>
+    </dialog>
+  </body>
+</html>
