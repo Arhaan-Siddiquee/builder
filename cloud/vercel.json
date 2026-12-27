@@ -1,0 +1,13 @@
+{
+  "crons": [{ "path": "/api/share", "schedule": "0 1 * * *" }],
+  "functions": { "api/share.js": { "maxDuration": 300 } },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "dropwire-share",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild client.js --bundle --minify --outfile=public/app.js",
+    "test": "node --test tests/*.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/blob": "3.0.1",
+    "esbuild": "0.25.12"
+  }
+}
